@@ -2,7 +2,7 @@
 
 Plataforma web para explorar espectáculos culturales (teatro, música, danza, stand-up y cine) y reservar entradas en línea, desarrollada con **Django**.
 
-Evaluación Sumativa N° 3 · Programación Back End (T13041) · Unidad 2: Framework Back End
+Evaluación Sumativa N° 4 · Programación Back End (T13041) · API RESTful con Django REST Framework y JWT (continuación de la Evaluación N° 3)
 Proyecto de libre elección: *Productora de Eventos y Cultura*
 
 
@@ -22,6 +22,7 @@ Proyecto de libre elección: *Productora de Eventos y Cultura*
 10. [Pruebas automáticas](#10-pruebas-automáticas)
 11. [Bitácora de prompts de Inteligencia Artificial](#11-bitácora-de-prompts-de-inteligencia-artificial)
 12. [Trabajo colaborativo en Git y GitHub](#12-trabajo-colaborativo-en-git-y-github)
+13. [Evaluación 4: API REST, JWT y Admin en español](#13-evaluación-4-api-rest-jwt-y-admin-en-español)
 
 ---
 
@@ -187,6 +188,7 @@ Se crean con `python manage.py poblar_datos` (después de `migrate`):
 |---|---|---|---|
 | Administrador (staff y superusuario) | `admin` | `Admin12345!` | Django Admin, panel de gestión y compra |
 | Cliente (usuario estándar) | `cliente` | `Cliente12345!` | Catálogo, carrito y comprobante |
+| Operador (staff, **no** superusuario, grupo `Operadores`) | `operador1` | `Operador12345!` | Admin: solo ver y editar espectáculos (sin añadir ni eliminar). Se crea con `python manage.py poblar_usuarios` |
 
 Son credenciales de demostración; no deben usarse en un entorno real.
 
@@ -480,3 +482,48 @@ Herramienta utilizada en todos los casos: **Claude** (Anthropic). Los prompts se
 - Cada tarea se desarrolló en una rama propia (`feature/<integrante>-<descripcion>`) y se integró a `main` mediante Pull Request revisado por el otro integrante.
 - Los commits siguen el formato `tipo(app): descripción` (`feat`, `fix`, `docs`, `test`, `refactor`, `chore`).
 - Las normas de nomenclatura, los contratos entre módulos y el flujo de trabajo están en [`docs/GUIA_EQUIPO.md`](docs/GUIA_EQUIPO.md).
+
+
+---
+
+## 13. Evaluación 4: API REST, JWT y Admin en español
+
+### Instalación rápida
+```bash
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py poblar_datos
+python manage.py poblar_usuarios
+python manage.py runserver
+```
+`poblar_usuarios` crea el grupo **Operadores** (permisos `view_espectaculo` y `change_espectaculo`) y el usuario `operador1` / `Operador12345!`. Es idempotente y requiere haber ejecutado `migrate`.
+
+### Admin en español y personalizado
+- `config/conf_a.py` fija `LANGUAGE_CODE = 'es-ES'` y `TIME_ZONE = 'America/Santiago'`; se importa al final de `config/settings.py`.
+- `templates/admin/index.html` agrega el mensaje de bienvenida; los títulos corporativos están en `catalogo/admin.py`.
+- Superusuario: `admin` / `Admin12345!` (creado por `poblar_datos`). Panel en <http://127.0.0.1:8000/admin/>.
+- `operador1` entra al admin pero **no** ve «Añadir» ni «Eliminar» espectáculos, y no ve géneros ni usuarios.
+
+### Autenticación JWT (SimpleJWT)
+| Método | Ruta | Respuesta |
+|---|---|---|
+| POST | `/api/auth/token/` | 200 `{access, refresh}` · 401 si las credenciales son incorrectas |
+| POST | `/api/auth/token/refresh/` | 200 `{access}` |
+| POST | `/api/auth/token/verify/` | 200 `{}` |
+
+- `access` dura 60 minutos y se envía en cada petición: `Authorization: Bearer <access>`. `refresh` dura 1 día y sirve para pedir un `access` nuevo.
+- Con la vista protegida con `IsAuthenticated`, una petición sin token responde **401**.
+- Ejemplo:
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/auth/token/ \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"Admin12345!"}'
+```
+
+### Front End
+`portal/static/portal/js/auth.js` expone `window.CV = { login, logout, token, apiFetch }` y el evento `cv:auth`. Guarda el token en memoria, usa `credentials: 'omit'` (evita CSRF con la cookie de sesión) y renueva el `access` una vez ante un 401.
+
+### Documentación de apoyo
+- Colección Postman: [`docs/postman_culturaviva.json`](docs/postman_culturaviva.json) (variables `baseUrl` y `access`).
+- Guion de la presentación: [`docs/GUION_DEMO.md`](docs/GUION_DEMO.md).
+- Pruebas de esta parte: `cuentas/tests/test_jwt.py` y `cuentas/tests/test_admin_es.py`.
