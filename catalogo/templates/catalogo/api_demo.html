@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Demo API · CulturaViva{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Demo de la API REST de espectáculos</h1>
+
+<div id="cv-login" class="mb-3"></div>
+<div id="cv-estado" class="alert alert-secondary" role="status">Cargando…</div>
+
+<form id="form-espectaculo" class="row g-2 mb-4" autocomplete="off">
+  <input type="hidden" id="f-id">
+  <div class="col-md-3"><label class="form-label" for="f-codigo">Código</label>
+    <input class="form-control" id="f-codigo" placeholder="TEA-100" required></div>
+  <div class="col-md-5"><label class="form-label" for="f-titulo">Título</label>
+    <input class="form-control" id="f-titulo" required></div>
+  <div class="col-md-4"><label class="form-label" for="f-genero">Género</label>
+    <select class="form-select" id="f-genero" required>
+      {% for g in generos %}<option value="{{ g.pk }}">{{ g.nombre }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-6"><label class="form-label" for="f-descripcion">Descripción</label>
+    <input class="form-control" id="f-descripcion" required></div>
+  <div class="col-md-3"><label class="form-label" for="f-elenco">Elenco</label>
+    <input class="form-control" id="f-elenco" required></div>
+  <div class="col-md-3"><label class="form-label" for="f-sala">Sala</label>
+    <input class="form-control" id="f-sala" required></div>
+  <div class="col-md-3"><label class="form-label" for="f-fecha">Fecha y hora</label>
+    <input type="datetime-local" class="form-control" id="f-fecha" required></div>
+  <div class="col-md-2"><label class="form-label" for="f-duracion">Duración (min)</label>
+    <input type="number" min="1" class="form-control" id="f-duracion" value="90" required></div>
+  <div class="col-md-2"><label class="form-label" for="f-aforo">Aforo</label>
+    <input type="number" min="1" class="form-control" id="f-aforo" value="100" required></div>
+  <div class="col-md-2"><label class="form-label" for="f-disponibles">Disponibles</label>
+    <input type="number" min="0" class="form-control" id="f-disponibles" value="100" required></div>
+  <div class="col-md-3"><label class="form-label" for="f-precio">Precio (CLP)</label>
+    <input type="number" min="0" class="form-control" id="f-precio" value="10000" required></div>
+  <div class="col-md-3"><label class="form-label" for="f-estado">Estado</label>
+    <select class="form-select" id="f-estado">
+      <option value="disponible">Disponible</option><option value="agotado">Agotado</option>
+      <option value="suspendido">Suspendido</option><option value="finalizado">Finalizado</option>
+    </select></div>
+  <div class="col-md-2 d-flex align-items-end">
+    <div class="form-check"><input class="form-check-input" type="checkbox" id="f-activo" checked>
+      <label class="form-check-label" for="f-activo">Activo</label></div></div>
+  <div class="col-12 d-flex gap-2">
+    <button type="submit" class="btn btn-primary" id="btn-guardar">Crear (POST)</button>
+    <button type="button" class="btn btn-outline-secondary" id="btn-cancelar">Limpiar</button>
+    <button type="button" class="btn btn-outline-primary ms-auto" id="btn-recargar">Recargar (GET)</button>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-sm table-striped align-middle">
+    <thead><tr><th>ID</th><th>Código</th><th>Título</th><th>Género</th><th>Fecha</th>
+      <th class="text-end">Precio</th><th>Estado</th><th></th></tr></thead>
+    <tbody id="tabla-body"></tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'portal/js/auth.js' %}"></script>
+<script src="{% static 'catalogo/js/api_demo.js' %}"></script>
+{% endblock %}
