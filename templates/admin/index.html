@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="module" style="padding: 14px 18px; margin-bottom: 18px;">
+  <h2 style="margin: 0 0 6px; font-size: 1.2rem;">
+    ¡Bienvenido/a, {{ user.get_short_name|default:user.get_username }}!
+  </h2>
+  <p style="margin: 0;">
+    Este es el panel de gestión de <strong>CulturaViva Producciones</strong>.
+    Desde aquí puedes administrar espectáculos, géneros, usuarios y grupos.
+  </p>
+</div>
+{{ block.super }}
+{% endblock %}
