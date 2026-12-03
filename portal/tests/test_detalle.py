@@ -14,6 +14,13 @@ class DetalleTests(BaseTestCase):
         resp = self.client.get(reverse('portal:detalle', args=['obra-1']))
         self.assertContains(resp, 'name="cantidad"')
 
+    def test_detalle_usa_url_absoluta_para_la_imagen(self):
+        crear_espectaculo(
+            self.teatro, 20, slug='con-imagen', codigo='TEA-020',
+            imagen='espectaculos/obra-1.jpg')
+        resp = self.client.get(reverse('portal:detalle', args=['con-imagen']))
+        self.assertContains(resp, 'src="/media/espectaculos/obra-1.jpg"')
+
     def test_detalle_agotado_no_muestra_formulario_de_compra(self):
         agotado = crear_espectaculo(self.teatro, 20, estado='agotado', slug='agotada', codigo='TEA-020')
         resp = self.client.get(reverse('portal:detalle', args=[agotado.slug]))
