@@ -26,6 +26,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # API REST (Evaluación 4)
+    'rest_framework',
+    'rest_framework_simplejwt',
     # Apps del proyecto
     'catalogo',   # Cristian: modelos, admin, poblar_datos
     'reservas',   # Cristian: carrito en sesión
@@ -106,3 +109,7 @@ MESSAGE_TAGS = {messages_constants.ERROR: 'danger'}
 RECARGO_SERVICIO_PORCENTAJE = Decimal('0.10')
 IVA_PORCENTAJE = Decimal('0.19')
 MAX_ENTRADAS_POR_COMPRA = 6
+
+# --- Evaluación 4: configuración separada por integrante (el último import gana) ---
+from .conf_a import *  # noqa: E402,F401,F403  (Pablo: idioma y JWT)
+from .conf_b import *  # noqa: E402,F401,F403  (Cristian: REST_FRAMEWORK)
