@@ -8,6 +8,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('cuentas/', include('cuentas.urls')),
     path('reservas/', include('reservas.urls')),
+    path('api/auth/', include('cuentas.api_urls')),
+    path('api/', include('catalogo.api_urls')),
     path('', include('portal.urls')),
 ]
 
